@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | CivicPulse{% endblock %}
+
+{% block content %}
+<section class="card dashboard-top">
+	<p class="eyebrow">Welcome, {{ user.username }}</p>
+	<h2>Voter Dashboard</h2>
+	<div class="status-row">
+		<div class="status-pill {{ user.has_voted|yesno:'ok,pending' }}">
+			Voting Status: {{ user.has_voted|yesno:'Voted,Not Voted' }}
+		</div>
+		<div class="status-pill {{ user.is_verified|yesno:'ok,pending' }}">
+			Verification: {{ user.is_verified|yesno:'Verified,Pending' }}
+		</div>
+	</div>
+	{% if user_vote %}
+		<p class="muted">You voted for <strong>{{ user_vote.candidate.name }}</strong>.</p>
+	{% endif %}
+	<div class="actions">
+		<a class="btn primary" href="{% url 'voting:vote_page' %}">Go To Voting</a>
+		<a class="btn ghost" href="{% url 'voting:results' %}">View Results</a>
+	</div>
+</section>
+
+<section class="grid-2">
+	{% for candidate in candidates %}
+		<article class="card reveal candidate">
+			<h3>{{ candidate.name }}</h3>
+			<p>{{ candidate.description|default:'No description available.' }}</p>
+			<p class="muted">Current votes: {{ candidate.vote_count }}</p>
+		</article>
+	{% empty %}
+		<article class="card reveal">
+			<h3>No candidates yet</h3>
+			<p>Add candidates from Django admin to start the election.</p>
+		</article>
+	{% endfor %}
+</section>
+{% endblock %}

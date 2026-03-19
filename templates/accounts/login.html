@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | CivicPulse{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h2>Login</h2>
+    <p class="muted">Only verified users can access the voting dashboard.</p>
+
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <label>Username
+            {{ form.username }}
+            {{ form.username.errors }}
+        </label>
+        <label>Password
+            {{ form.password }}
+            {{ form.password.errors }}
+        </label>
+        <button class="btn primary" type="submit">Login</button>
+    </form>
+</section>
+{% endblock %}

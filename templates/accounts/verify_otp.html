@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify OTP | CivicPulse{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+	<h2>Verify your email</h2>
+	<p class="muted">Enter the 6-digit OTP sent to your inbox.</p>
+
+	<form id="otp-form" class="form-grid">
+		{% csrf_token %}
+		<label>Email
+			<input type="email" id="email" value="{{ email }}" required />
+		</label>
+		<label>OTP Code
+			<input type="text" id="otp" pattern="[0-9]{6}" maxlength="6" minlength="6" required />
+		</label>
+		<button class="btn primary" type="submit">Verify OTP</button>
+	</form>
+
+	<div class="otp-actions">
+		<button id="resend-btn" class="btn ghost" type="button">Resend OTP</button>
+		<span id="timer" class="muted"></span>
+	</div>
+
+	<p id="otp-message" class="muted"></p>
+</section>
+
+<script>
+(() => {
+	const otpForm = document.getElementById('otp-form');
+	const resendBtn = document.getElementById('resend-btn');
+	const timerEl = document.getElementById('timer');
+	const messageEl = document.getElementById('otp-message');
+
+	let cooldown = 0;
+	let intervalRef = null;
+
+	const setCooldown = (seconds) => {
+		cooldown = seconds;
+		resendBtn.disabled = cooldown > 0;
+		clearInterval(intervalRef);
+
+		if (cooldown <= 0) {
+			timerEl.textContent = '';
+			return;
+		}
+
+		timerEl.textContent = `Resend in ${cooldown}s`;
+		intervalRef = setInterval(() => {
+			cooldown -= 1;
+			if (cooldown <= 0) {
+				clearInterval(intervalRef);
+				timerEl.textContent = '';
+				resendBtn.disabled = false;
+				return;
+			}
+			timerEl.textContent = `Resend in ${cooldown}s`;
+		}, 1000);
+	};
+
+	otpForm.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		messageEl.textContent = 'Verifying OTP...';
+
+		const payload = {
+			email: document.getElementById('email').value.trim(),
+			otp: document.getElementById('otp').value.trim(),
+		};
+
+		try {
+			const response = await fetch("{% url 'accounts:verify_otp_api' %}", {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-CSRFToken': window.getCsrfToken(),
+				},
+				body: JSON.stringify(payload),
+			});
+			const data = await response.json();
+			messageEl.textContent = data.message;
+			messageEl.className = response.ok ? 'success-text' : 'error-text';
+
+			if (data.success && data.redirect_url) {
+				setTimeout(() => {
+					window.location.href = data.redirect_url;
+				}, 800);
+			}
+		} catch (error) {
+			messageEl.textContent = 'Unexpected error. Please try again.';
+			messageEl.className = 'error-text';
+		}
+	});
+
+	resendBtn.addEventListener('click', async () => {
+		resendBtn.disabled = true;
+		const payload = { email: document.getElementById('email').value.trim() };
+
+		try {
+			const response = await fetch("{% url 'accounts:resend_otp_api' %}", {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					'X-CSRFToken': window.getCsrfToken(),
+				},
+				body: JSON.stringify(payload),
+			});
+			const data = await response.json();
+			messageEl.textContent = data.message;
+			messageEl.className = response.ok ? 'success-text' : 'error-text';
+
+			if (response.ok) {
+				setCooldown(Number("{{ resend_cooldown_seconds|escapejs }}"));
+			} else {
+				const wait = data.message.match(/(\d+)\sseconds/i);
+				if (wait) {
+					setCooldown(Number(wait[1]));
+				} else {
+					resendBtn.disabled = false;
+				}
+			}
+		} catch (error) {
+			messageEl.textContent = 'Unexpected error. Please try again.';
+			messageEl.className = 'error-text';
+			resendBtn.disabled = false;
+		}
+	});
+})();
+</script>
+{% endblock %}

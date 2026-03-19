@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Vote | CivicPulse{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Cast Your Vote</h2>
+    <p class="muted">Your vote is permanent and can be submitted only once.</p>
+</section>
+
+<section class="grid-2">
+    {% for candidate in candidates %}
+        <article class="card reveal candidate">
+            <h3>{{ candidate.name }}</h3>
+            <p>{{ candidate.description|default:'No description available.' }}</p>
+            <form method="post" action="{% url 'voting:submit_vote' %}">
+                {% csrf_token %}
+                <input type="hidden" name="candidate_id" value="{{ candidate.id }}" />
+                <button class="btn primary" type="submit" {% if request.user.has_voted %}disabled{% endif %}>
+                    {% if request.user.has_voted %}Vote Locked{% else %}Vote for {{ candidate.name }}{% endif %}
+                </button>
+            </form>
+        </article>
+    {% empty %}
+        <article class="card reveal">
+            <p>No candidates available yet.</p>
+        </article>
+    {% endfor %}
+</section>
+
+{% if selected_vote %}
+<section class="card">
+    <p>You have already voted for <strong>{{ selected_vote.candidate.name }}</strong>.</p>
+</section>
+{% endif %}
+{% endblock %}

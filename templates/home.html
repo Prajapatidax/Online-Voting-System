@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | CivicPulse{% endblock %}
+
+{% block content %}
+<section class="hero card">
+    <p class="eyebrow">Secure Digital Elections</p>
+    <h1>Vote once. Vote confidently.</h1>
+    <p>
+        CivicPulse is a secure online voting platform powered by Django and email OTP verification.
+        Every voter must verify identity before voting, and every ballot is counted once.
+    </p>
+    <div class="actions">
+        <a class="btn primary" href="{% url 'accounts:signup' %}">Create Account</a>
+        <a class="btn ghost" href="{% url 'accounts:login' %}">Login</a>
+    </div>
+</section>
+
+<section class="grid-3">
+    <article class="card reveal">
+        <h3>Email OTP Verification</h3>
+        <p>Each signup triggers a one-time password with expiry and request limits.</p>
+    </article>
+    <article class="card reveal">
+        <h3>Single-Vote Guarantee</h3>
+        <p>Backend transaction checks ensure each verified user can cast only one ballot.</p>
+    </article>
+    <article class="card reveal">
+        <h3>Live Insights</h3>
+        <p>Results include vote totals, percentages, and chart visualization.</p>
+    </article>
+</section>
+{% endblock %}

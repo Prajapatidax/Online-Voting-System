@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Results | CivicPulse{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="card">
+	<h2>Election Results</h2>
+	<p class="muted">Total votes cast: {{ total_votes }}</p>
+</section>
+
+<section class="grid-2">
+	<article class="card">
+		<h3>Result Breakdown</h3>
+		<table class="result-table">
+			<thead>
+				<tr>
+					<th>Candidate</th>
+					<th>Votes</th>
+					<th>Percentage</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for row in result_rows %}
+				<tr>
+					<td>{{ row.candidate.name }}</td>
+					<td>{{ row.candidate.vote_count }}</td>
+					<td>{{ row.percentage }}%</td>
+				</tr>
+				{% empty %}
+				<tr>
+					<td colspan="3">No candidates yet.</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</article>
+
+	<article class="card">
+		<h3>Votes Chart</h3>
+		<canvas id="resultsChart"></canvas>
+	</article>
+</section>
+
+<script>
+(() => {
+	const labels = JSON.parse('{{ chart_labels|escapejs }}');
+	const values = JSON.parse('{{ chart_values|escapejs }}');
+	const ctx = document.getElementById('resultsChart');
+
+	if (!ctx) {
+		return;
+	}
+
+	new Chart(ctx, {
+		type: 'bar',
+		data: {
+			labels,
+			datasets: [{
+				label: 'Votes',
+				data: values,
+				backgroundColor: ['#005f73', '#0a9396', '#94d2bd', '#ee9b00', '#ca6702', '#bb3e03'],
+				borderRadius: 8,
+			}]
+		},
+		options: {
+			responsive: true,
+			plugins: { legend: { display: false } },
+			scales: {
+				y: {
+					beginAtZero: true,
+					ticks: { precision: 0 }
+				}
+			}
+		}
+	});
+})();
+</script>
+{% endblock %}
