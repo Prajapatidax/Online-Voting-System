@@ -3,22 +3,32 @@
 {% block title %}Login | CivicPulse{% endblock %}
 
 {% block content %}
-<section class="card auth-card">
-    <h2>Login</h2>
-    <p class="muted">Only verified users can access the voting dashboard.</p>
+<section class="auth-shell">
+    <article class="card auth-card auth-card-wide">
+        <p class="eyebrow">Account Access</p>
+        <h2>Welcome back</h2>
+        <p class="muted">Login to access your dashboard and cast your vote.</p>
 
-    <form method="post" class="form-grid">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        <label>Username
-            {{ form.username }}
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="field-wrap">
+                <span class="field-icon">@</span>
+                <input id="id_username" type="text" name="username" required placeholder=" " value="{{ form.username.value|default:'' }}" />
+                <label for="id_username" class="floating-label">Username</label>
+            </div>
             {{ form.username.errors }}
-        </label>
-        <label>Password
-            {{ form.password }}
+
+            <div class="field-wrap">
+                <span class="field-icon">*</span>
+                <input id="id_password" type="password" name="password" required placeholder=" " />
+                <label for="id_password" class="floating-label">Password</label>
+            </div>
             {{ form.password.errors }}
-        </label>
-        <button class="btn primary" type="submit">Login</button>
-    </form>
+
+            <button class="btn primary" type="submit">Login</button>
+        </form>
+    </article>
 </section>
 {% endblock %}

@@ -97,6 +97,7 @@ def verify_otp_page(request):
 		{
 			"email": email,
 			"resend_cooldown_seconds": settings.OTP_RESEND_COOLDOWN_SECONDS,
+			"otp_expiry_minutes": settings.OTP_EXPIRY_MINUTES,
 		},
 	)
 

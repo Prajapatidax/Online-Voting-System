@@ -3,65 +3,36 @@
 {% block title %}Signup | CivicPulse{% endblock %}
 
 {% block content %}
-<section class="card auth-card">
-	<h2>Create your voter account</h2>
-	<p class="muted">An OTP will be sent to your email for verification.</p>
+<section class="auth-shell">
+	<article class="card auth-card auth-card-wide">
+		<p class="eyebrow">Create Voter Profile</p>
+		<h2>Sign up securely</h2>
+		<p class="muted">We will send a one-time password to verify your email.</p>
 
-	<form id="signup-form" class="form-grid">
-		{% csrf_token %}
-		<label>Username
-			<input type="text" name="username" required maxlength="150" />
-		</label>
-		<label>Email
-			<input type="email" name="email" required />
-		</label>
-		<label>Password
-			<input type="password" name="password" required minlength="8" />
-		</label>
-		<button class="btn primary" type="submit">Send OTP</button>
-	</form>
+		<form id="signup-form" class="form-grid" data-signup-url="{% url 'accounts:signup_api' %}">
+			{% csrf_token %}
+			<div class="field-wrap">
+				<span class="field-icon">U</span>
+				<input type="text" id="signup-username" name="username" required maxlength="150" placeholder=" " />
+				<label class="floating-label" for="signup-username">Username</label>
+			</div>
 
-	<p id="signup-message" class="muted"></p>
+			<div class="field-wrap">
+				<span class="field-icon">@</span>
+				<input type="email" id="signup-email" name="email" required placeholder=" " />
+				<label class="floating-label" for="signup-email">Email</label>
+			</div>
+
+			<div class="field-wrap">
+				<span class="field-icon">*</span>
+				<input type="password" id="signup-password" name="password" required minlength="8" placeholder=" " />
+				<label class="floating-label" for="signup-password">Password</label>
+			</div>
+
+			<button id="signup-submit-btn" class="btn primary" type="submit">Send OTP</button>
+		</form>
+
+		<p id="signup-message" class="muted feedback-line"></p>
+	</article>
 </section>
-
-<script>
-(() => {
-	const form = document.getElementById('signup-form');
-	const message = document.getElementById('signup-message');
-
-	form.addEventListener('submit', async (event) => {
-		event.preventDefault();
-		message.textContent = 'Sending OTP...';
-
-		const payload = {
-			username: form.username.value.trim(),
-			email: form.email.value.trim(),
-			password: form.password.value,
-		};
-
-		try {
-			const response = await fetch("{% url 'accounts:signup_api' %}", {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					'X-CSRFToken': window.getCsrfToken(),
-				},
-				body: JSON.stringify(payload),
-			});
-			const data = await response.json();
-			message.textContent = data.message;
-			message.className = response.ok ? 'success-text' : 'error-text';
-
-			if (data.success && data.redirect_url) {
-				setTimeout(() => {
-					window.location.href = data.redirect_url;
-				}, 700);
-			}
-		} catch (error) {
-			message.textContent = 'Unexpected error. Please try again.';
-			message.className = 'error-text';
-		}
-	});
-})();
-</script>
 {% endblock %}

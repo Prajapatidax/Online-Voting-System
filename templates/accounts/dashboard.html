@@ -4,11 +4,11 @@
 
 {% block content %}
 <section class="card dashboard-top">
-	<p class="eyebrow">Welcome, {{ user.username }}</p>
-	<h2>Voter Dashboard</h2>
+	<p class="eyebrow">Dashboard Overview</p>
+	<h2>Welcome, {{ user.username }}</h2>
 	<div class="status-row">
 		<div class="status-pill {{ user.has_voted|yesno:'ok,pending' }}">
-			Voting Status: {{ user.has_voted|yesno:'Voted,Not Voted' }}
+			{{ user.has_voted|yesno:'You have already voted,You have not voted yet' }}
 		</div>
 		<div class="status-pill {{ user.is_verified|yesno:'ok,pending' }}">
 			Verification: {{ user.is_verified|yesno:'Verified,Pending' }}
@@ -21,6 +21,14 @@
 		<a class="btn primary" href="{% url 'voting:vote_page' %}">Go To Voting</a>
 		<a class="btn ghost" href="{% url 'voting:results' %}">View Results</a>
 	</div>
+</section>
+
+<section class="card">
+	<h3>What is this system?</h3>
+	<p class="muted">
+		CivicPulse uses OTP-based email verification to confirm voter identity.
+		Each verified user can submit one vote only, and results are updated transparently in real time.
+	</p>
 </section>
 
 <section class="grid-2">

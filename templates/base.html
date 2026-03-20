@@ -5,20 +5,24 @@
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>{% block title %}Online Vote System{% endblock %}</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+	<link rel="stylesheet" href="{% static 'css/styles.css' %}" />
 	<script defer src="{% static 'js/app.js' %}"></script>
 	{% block head %}{% endblock %}
 </head>
 <body>
-	<div class="bg-shape shape-a"></div>
-	<div class="bg-shape shape-b"></div>
+	<div class="bg-glow bg-glow-a"></div>
+	<div class="bg-glow bg-glow-b"></div>
 
-	<header class="site-header container">
-		<a class="brand" href="{% url 'accounts:home' %}">CivicPulse</a>
-		<nav>
+	<header class="site-header-wrap">
+		<div class="site-header container">
+		<a class="brand" href="{% url 'accounts:home' %}">
+			<span class="brand-dot"></span>
+			CivicPulse
+		</a>
+		<nav class="site-nav">
 			<a href="{% url 'accounts:home' %}">Home</a>
 			{% if user.is_authenticated %}
 				<a href="{% url 'accounts:dashboard' %}">Dashboard</a>
@@ -30,13 +34,14 @@
 				<a href="{% url 'accounts:login' %}">Login</a>
 			{% endif %}
 		</nav>
+		</div>
 	</header>
 
 	<main class="container page-transition">
 		{% if messages %}
 			<div class="messages">
 				{% for message in messages %}
-					<div class="alert {{ message.tags }}">{{ message }}</div>
+					<div class="alert {{ message.tags }} animated-message">{{ message }}</div>
 				{% endfor %}
 			</div>
 		{% endif %}

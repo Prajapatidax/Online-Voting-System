@@ -4,29 +4,41 @@
 
 {% block content %}
 <section class="card">
+    <p class="eyebrow">Voting Booth</p>
     <h2>Cast Your Vote</h2>
     <p class="muted">Your vote is permanent and can be submitted only once.</p>
 </section>
 
-<section class="grid-2">
-    {% for candidate in candidates %}
-        <article class="card reveal candidate">
+{% if candidates %}
+<form id="vote-form" method="post" action="{% url 'voting:submit_vote' %}">
+    {% csrf_token %}
+    <section class="grid-2">
+        {% for candidate in candidates %}
+        <article class="card reveal candidate-card {% if selected_vote and selected_vote.candidate.id == candidate.id %}is-selected{% endif %} {% if request.user.has_voted %}is-locked{% endif %}" data-candidate-card>
+            <input type="radio" name="candidate_id" value="{{ candidate.id }}" class="candidate-radio" {% if selected_vote and selected_vote.candidate.id == candidate.id %}checked{% endif %} {% if request.user.has_voted %}disabled{% endif %} />
             <h3>{{ candidate.name }}</h3>
             <p>{{ candidate.description|default:'No description available.' }}</p>
-            <form method="post" action="{% url 'voting:submit_vote' %}">
-                {% csrf_token %}
-                <input type="hidden" name="candidate_id" value="{{ candidate.id }}" />
-                <button class="btn primary" type="submit" {% if request.user.has_voted %}disabled{% endif %}>
-                    {% if request.user.has_voted %}Vote Locked{% else %}Vote for {{ candidate.name }}{% endif %}
-                </button>
-            </form>
+            <p class="muted">Current votes: {{ candidate.vote_count }}</p>
         </article>
-    {% empty %}
-        <article class="card reveal">
-            <p>No candidates available yet.</p>
-        </article>
-    {% endfor %}
+        {% endfor %}
+    </section>
+
+    <section class="card vote-action-panel">
+        {% if request.user.has_voted %}
+            <p class="success-text">Vote submitted successfully. Voting is now locked for your account.</p>
+            <button class="btn primary" type="button" disabled>Vote Locked</button>
+        {% else %}
+            <p class="muted">Select one candidate card, then submit your vote.</p>
+            <button id="vote-submit-btn" class="btn primary" type="submit">Submit Vote</button>
+        {% endif %}
+    </section>
+</form>
+{% else %}
+<section class="card empty-state">
+    <h3>No candidates available</h3>
+    <p class="muted">Please check back later. Candidates will appear here once configured by the administrator.</p>
 </section>
+{% endif %}
 
 {% if selected_vote %}
 <section class="card">

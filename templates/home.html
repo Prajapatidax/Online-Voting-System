@@ -4,30 +4,38 @@
 
 {% block content %}
 <section class="hero card">
-    <p class="eyebrow">Secure Digital Elections</p>
-    <h1>Vote once. Vote confidently.</h1>
-    <p>
-        CivicPulse is a secure online voting platform powered by Django and email OTP verification.
-        Every voter must verify identity before voting, and every ballot is counted once.
-    </p>
-    <div class="actions">
-        <a class="btn primary" href="{% url 'accounts:signup' %}">Create Account</a>
-        <a class="btn ghost" href="{% url 'accounts:login' %}">Login</a>
+    <div class="hero-content">
+        <p class="eyebrow">Trusted Digital Election Platform</p>
+        <h1>Secure Online Voting System</h1>
+        <p class="hero-subtitle">
+            A professional, verified voting workflow built for transparency and confidence.
+            Users verify with email OTP, vote exactly once, and view real-time results.
+        </p>
+        <div class="actions">
+            <a class="btn primary" href="{% url 'accounts:signup' %}">Get Started</a>
+            <a class="btn ghost" href="{% url 'accounts:login' %}">Login</a>
+        </div>
     </div>
 </section>
 
-<section class="grid-3">
-    <article class="card reveal">
-        <h3>Email OTP Verification</h3>
-        <p>Each signup triggers a one-time password with expiry and request limits.</p>
-    </article>
-    <article class="card reveal">
-        <h3>Single-Vote Guarantee</h3>
-        <p>Backend transaction checks ensure each verified user can cast only one ballot.</p>
-    </article>
-    <article class="card reveal">
-        <h3>Live Insights</h3>
-        <p>Results include vote totals, percentages, and chart visualization.</p>
-    </article>
+<section class="feature-wrap">
+    <h2 class="section-title">Why CivicPulse</h2>
+    <div class="grid-3">
+        <article class="card feature-card reveal">
+            <div class="feature-icon">S</div>
+            <h3>Secure Voting</h3>
+            <p>OTP verification and server-side protections keep every ballot protected.</p>
+        </article>
+        <article class="card feature-card reveal">
+            <div class="feature-icon">1</div>
+            <h3>One Vote Per User</h3>
+            <p>Verified users can vote only once with strict backend and database validation.</p>
+        </article>
+        <article class="card feature-card reveal">
+            <div class="feature-icon">R</div>
+            <h3>Real-Time Results</h3>
+            <p>Track vote counts and percentages instantly through a clean analytics view.</p>
+        </article>
+    </div>
 </section>
 {% endblock %}

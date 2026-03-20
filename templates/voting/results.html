@@ -8,6 +8,7 @@
 
 {% block content %}
 <section class="card">
+	<p class="eyebrow">Election Analytics</p>
 	<h2>Election Results</h2>
 	<p class="muted">Total votes cast: {{ total_votes }}</p>
 </section>
@@ -41,42 +42,8 @@
 
 	<article class="card">
 		<h3>Votes Chart</h3>
+		<div id="results-data" data-labels="{{ chart_labels|escapejs }}" data-values="{{ chart_values|escapejs }}"></div>
 		<canvas id="resultsChart"></canvas>
 	</article>
 </section>
-
-<script>
-(() => {
-	const labels = JSON.parse('{{ chart_labels|escapejs }}');
-	const values = JSON.parse('{{ chart_values|escapejs }}');
-	const ctx = document.getElementById('resultsChart');
-
-	if (!ctx) {
-		return;
-	}
-
-	new Chart(ctx, {
-		type: 'bar',
-		data: {
-			labels,
-			datasets: [{
-				label: 'Votes',
-				data: values,
-				backgroundColor: ['#005f73', '#0a9396', '#94d2bd', '#ee9b00', '#ca6702', '#bb3e03'],
-				borderRadius: 8,
-			}]
-		},
-		options: {
-			responsive: true,
-			plugins: { legend: { display: false } },
-			scales: {
-				y: {
-					beginAtZero: true,
-					ticks: { precision: 0 }
-				}
-			}
-		}
-	});
-})();
-</script>
 {% endblock %}
